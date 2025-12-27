@@ -1,0 +1,280 @@
+import React, { useState } from 'react';
+import '../../styles/RequestCard.css';
+
+const RequestCard = ({
+  request,
+  currentUser,
+  onStatusChange,
+  onAssignTechnician,
+  onViewWorklog,
+  onSelfAssign,
+  canMoveToStatus,
+  canAssignTechnician,
+  getPriorityColor
+}) => {
+  const [showActions, setShowActions] = useState(false);
+  const [showCompletionModal, setShowCompletionModal] = useState(false);
+  const [completionNotes, setCompletionNotes] = useState('');
+
+  const handleStatusChange = (newStatus) => {
+    if (newStatus === 'Repaired') {
+      setShowCompletionModal(true);
+    } else {
+      onStatusChange(request._id, newStatus);
+    }
+  };
+
+  const handleCompleteWork = () => {
+    onStatusChange(request._id, 'Repaired', completionNotes);
+    setShowCompletionModal(false);
+    setCompletionNotes('');
+  };
+
+  const formatDate = (date) => {
+    if (!date) return 'N/A';
+    return new Date(date).toLocaleDateString();
+  };
+
+  const formatDuration = (minutes) => {
+    if (!minutes) return 'N/A';
+    const hours = Math.floor(minutes / 60);
+    const mins = minutes % 60;
+    return `${hours}h ${mins}m`;
+  };
+
+  const getStatusIcon = (status) => {
+    const icons = {
+      'New': 'fas fa-plus-circle',
+      'In Progress': 'fas fa-wrench',
+      'Repaired': 'fas fa-check-circle',
+      'Scrap': 'fas fa-trash'
+    };
+    return icons[status] || 'fas fa-question-circle';
+  };
+
+  const getTeamName = (teamId) => {
+    const teams = {
+      'T01': 'Mechanical',
+      'T02': 'Electrical',
+      'T03': 'IT Support'
+    };
+    return teams[teamId] || teamId;
+  };
+
+  const isOverdue = () => {
+    if (!request.scheduledDate) return false;
+    return new Date(request.scheduledDate) < new Date() && request.status !== 'Repaired';
+  };
+
+  const canSelfAssign = () => {
+    return currentUser?.role === 'Technician' && 
+           !request.assignedTechnicianId && 
+           request.assignedTeamId === currentUser?.teamId;
+  };
+
+  return (
+    <>
+      <div 
+        className={`request-card ${isOverdue() ? 'overdue' : ''}`}
+        onMouseEnter={() => setShowActions(true)}
+        onMouseLeave={() => setShowActions(false)}
+      >
+        {/* Card Header */}
+        <div className="card-header">
+          <div className="request-id">
+            <i className={getStatusIcon(request.status)}></i>
+            <span>{request.requestId}</span>
+          </div>
+          <div 
+            className="priority-badge"
+            style={{ backgroundColor: getPriorityColor(request.priority) }}
+          >
+            {request.priority}
+          </div>
+        </div>
+
+        {/* Card Content */}
+        <div className="card-content">
+          <h4 className="request-subject">{request.subject}</h4>
+          
+          <div className="request-details">
+            <div className="detail-row">
+              <i className="fas fa-cog"></i>
+              <span>{request.equipmentName || request.equipmentId}</span>
+            </div>
+            
+            <div className="detail-row">
+              <i className="fas fa-users"></i>
+              <span>{getTeamName(request.assignedTeamId)}</span>
+            </div>
+            
+            {request.assignedTechnicianId && (
+              <div className="detail-row">
+                <i className="fas fa-user"></i>
+                <span>{request.assignedTechnician?.name || 'Assigned'}</span>
+              </div>
+            )}
+            
+            <div className="detail-row">
+              <i className="fas fa-calendar"></i>
+              <span>Created: {formatDate(request.createdAt)}</span>
+            </div>
+            
+            {request.scheduledDate && (
+              <div className="detail-row">
+                <i className="fas fa-clock"></i>
+                <span>Scheduled: {formatDate(request.scheduledDate)}</span>
+              </div>
+            )}
+            
+            {request.actualDuration && (
+              <div className="detail-row">
+                <i className="fas fa-stopwatch"></i>
+                <span>Duration: {formatDuration(request.actualDuration * 60)}</span>
+              </div>
+            )}
+          </div>
+
+          {/* ML Prediction */}
+          {request.mlPrediction && (
+            <div className="ml-prediction">
+              <div className="prediction-item">
+                <span className="label">Risk:</span>
+                <span className={`value risk-${request.mlPrediction.failureRisk?.toLowerCase()}`}>
+                  {request.mlPrediction.failureRisk}
+                </span>
+              </div>
+              <div className="prediction-item">
+                <span className="label">Confidence:</span>
+                <span className="value">
+                  {Math.round(request.mlPrediction.confidence * 100)}%
+                </span>
+              </div>
+            </div>
+          )}
+
+          {/* Auto-generated indicator */}
+          {request.isAutoGenerated && (
+            <div className="auto-generated">
+              <i className="fas fa-robot"></i>
+              <span>Auto-generated</span>
+            </div>
+          )}
+        </div>
+
+        {/* Card Actions */}
+        {showActions && (
+          <div className="card-actions">
+            {/* Self-assign for technicians */}
+            {canSelfAssign() && (
+              <button
+                className="action-btn self-assign"
+                onClick={() => onSelfAssign(request._id)}
+                title="Self Assign"
+              >
+                <i className="fas fa-hand-paper"></i>
+              </button>
+            )}
+
+            {/* Assign technician for managers/admins */}
+            {canAssignTechnician() && (
+              <button
+                className="action-btn assign"
+                onClick={() => onAssignTechnician(request)}
+                title="Assign Technician"
+              >
+                <i className="fas fa-user-plus"></i>
+              </button>
+            )}
+
+            {/* Start work */}
+            {canMoveToStatus(request, 'In Progress') && request.status === 'New' && (
+              <button
+                className="action-btn start-work"
+                onClick={() => handleStatusChange('In Progress')}
+                title="Start Work"
+              >
+                <i className="fas fa-play"></i>
+              </button>
+            )}
+
+            {/* Complete work */}
+            {canMoveToStatus(request, 'Repaired') && request.status === 'In Progress' && (
+              <button
+                className="action-btn complete-work"
+                onClick={() => handleStatusChange('Repaired')}
+                title="Complete Work"
+              >
+                <i className="fas fa-check"></i>
+              </button>
+            )}
+
+            {/* Mark as scrap */}
+            {canMoveToStatus(request, 'Scrap') && request.status !== 'Scrap' && (
+              <button
+                className="action-btn mark-scrap"
+                onClick={() => handleStatusChange('Scrap')}
+                title="Mark as Scrap"
+              >
+                <i className="fas fa-trash"></i>
+              </button>
+            )}
+
+            {/* View worklog */}
+            <button
+              className="action-btn view-worklog"
+              onClick={() => onViewWorklog(request)}
+              title="View Worklog"
+            >
+              <i className="fas fa-history"></i>
+            </button>
+          </div>
+        )}
+      </div>
+
+      {/* Completion Modal */}
+      {showCompletionModal && (
+        <div className="modal-overlay">
+          <div className="modal">
+            <div className="modal-header">
+              <h3>Complete Work</h3>
+              <button 
+                className="modal-close"
+                onClick={() => setShowCompletionModal(false)}
+              >
+                <i className="fas fa-times"></i>
+              </button>
+            </div>
+            <div className="modal-body">
+              <p>Please provide completion notes for this request:</p>
+              <textarea
+                value={completionNotes}
+                onChange={(e) => setCompletionNotes(e.target.value)}
+                placeholder="Describe the work completed, parts used, etc..."
+                rows={4}
+                className="form-control"
+              />
+            </div>
+            <div className="modal-actions">
+              <button 
+                className="btn btn-secondary"
+                onClick={() => setShowCompletionModal(false)}
+              >
+                Cancel
+              </button>
+              <button 
+                className="btn btn-success"
+                onClick={handleCompleteWork}
+                disabled={!completionNotes.trim()}
+              >
+                Complete Work
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default RequestCard;

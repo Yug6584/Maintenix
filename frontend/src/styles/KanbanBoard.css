@@ -1,0 +1,311 @@
+/* Kanban Board Styles - Industrial/Professional Theme */
+
+.kanban-container {
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: var(--spacing-4);
+}
+
+/* Header */
+.kanban-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: var(--spacing-6);
+  gap: var(--spacing-4);
+}
+
+.header-content {
+  flex: 1;
+}
+
+.kanban-stats {
+  display: flex;
+  gap: var(--spacing-4);
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--spacing-3);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  min-width: 80px;
+}
+
+.stat-value {
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  color: var(--primary-600);
+  line-height: 1;
+}
+
+.stat-label {
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-1);
+  text-align: center;
+}
+
+/* Filters */
+.kanban-filters {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-4);
+  margin-bottom: var(--spacing-6);
+  padding: var(--spacing-4);
+  background: var(--bg-primary);
+  border: 1px solid var(--border-light);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+}
+
+.filter-group label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.filter-group select {
+  padding: var(--spacing-2) var(--spacing-3);
+  border: 1px solid var(--border-medium);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-sm);
+  background-color: var(--bg-primary);
+  min-width: 150px;
+}
+
+/* Kanban Board */
+.kanban-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-4);
+  min-height: 600px;
+}
+
+.kanban-column {
+  background: var(--bg-secondary);
+  border-radius: var(--border-radius);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  min-height: 600px;
+}
+
+.column-header {
+  padding: var(--spacing-4);
+  border-radius: var(--border-radius) var(--border-radius) 0 0;
+  border-bottom: 2px solid;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.column-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: var(--font-size-base);
+}
+
+.column-count {
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
+  padding: var(--spacing-1) var(--spacing-2);
+  border-radius: var(--border-radius-sm);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  min-width: 24px;
+  text-align: center;
+}
+
+.column-content {
+  flex: 1;
+  padding: var(--spacing-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  overflow-y: auto;
+}
+
+.empty-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-8);
+  color: var(--text-muted);
+  text-align: center;
+  min-height: 200px;
+}
+
+.empty-column i {
+  font-size: var(--font-size-3xl);
+  margin-bottom: var(--spacing-2);
+  opacity: 0.5;
+}
+
+/* Loading States */
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+}
+
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-3);
+  color: var(--text-secondary);
+}
+
+.loading-spinner i {
+  font-size: var(--font-size-2xl);
+}
+
+.loading-section {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-4);
+  color: var(--text-secondary);
+  font-style: italic;
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+  .kanban-board {
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1024px) {
+  .kanban-container {
+    padding: var(--spacing-2);
+  }
+  
+  .kanban-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-3);
+  }
+  
+  .kanban-stats {
+    justify-content: space-around;
+  }
+  
+  .kanban-filters {
+    flex-wrap: wrap;
+    gap: var(--spacing-2);
+  }
+  
+  .filter-group {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 768px) {
+  .kanban-board {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-3);
+  }
+  
+  .kanban-column {
+    min-height: 400px;
+  }
+  
+  .stat-item {
+    min-width: 60px;
+    padding: var(--spacing-2);
+  }
+  
+  .stat-value {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* Modal Enhancements */
+.modal-large {
+  max-width: 900px;
+}
+
+.request-info,
+.recommendations-section,
+.worklog-section,
+.time-tracking {
+  margin-bottom: var(--spacing-5);
+}
+
+.request-info h4,
+.recommendations-section h4,
+.worklog-section h4,
+.time-tracking h4 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: var(--spacing-3);
+  border-bottom: 2px solid var(--primary-200);
+  padding-bottom: var(--spacing-2);
+}
+
+.info-grid,
+.summary-grid,
+.tracking-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--spacing-3);
+}
+
+.info-item,
+.summary-item,
+.tracking-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-1);
+}
+
+.info-item .label,
+.summary-item .label,
+.tracking-item .label {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.info-item .value,
+.summary-item .value,
+.tracking-item .value {
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+/* Priority and Status Colors */
+.priority-low { color: var(--grey-600); }
+.priority-medium { color: var(--warning); }
+.priority-high { color: var(--error); }
+.priority-critical { color: #dc2626; }
+
+.status-new { color: var(--grey-600); }
+.status-in-progress { color: var(--warning); }
+.status-repaired { color: var(--success); }
+.status-scrap { color: var(--error); }
+
+/* Utilization Colors */
+.utilization-low { color: var(--success); }
+.utilization-medium { color: var(--warning); }
+.utilization-high { color: var(--error); }
