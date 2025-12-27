@@ -1,0 +1,4 @@
+# file: C:\Users\krish\AppData\Roaming\Python\Python313\site-packages\sklearn\ensemble\_base.py
+# hypothesis_version: 6.148.8
+
+['__random_state', 'drop', 'estimators', 'random_state', 'sample_weight']
