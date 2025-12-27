@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import authService from '../../services/authService';
+import NotificationCenter from '../Notifications/NotificationCenter';
 import toast from 'react-hot-toast';
 import '../../styles/TopBar.css';
 
@@ -50,9 +51,7 @@ const TopBar = () => {
       <div className="topbar-right">
         <div className="topbar-actions">
           {/* Notifications */}
-          <button className="action-btn notification-btn">
-            <i className="fas fa-bell"></i>
-          </button>
+          <NotificationCenter />
 
           {/* Search */}
           <button className="action-btn search-btn">

@@ -9,190 +9,26 @@ import AllRequests from './components/MaintenanceRequest/AllRequests';
 import TeamsManagement from './components/Teams/TeamsManagement';
 import UserManagement from './components/UserManagement/UserManagement';
 import KanbanBoard from './components/KanbanBoard/KanbanBoard';
+import RealTimeDashboard from './components/Dashboard/RealTimeDashboard';
+import AdvancedAnalytics from './components/Analytics/AdvancedAnalytics';
 import authService from './services/authService';
 
-// Dashboard Components with new layout
+// Enhanced Dashboard Components
 const AdminDashboard = () => (
   <MainLayout>
-    <div className="page-header">
-      <h1 className="page-title">Admin Dashboard</h1>
-      <p className="page-subtitle">System overview and management</p>
-    </div>
-    
-    <div className="stats-grid">
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Total Users</span>
-          <div className="stat-card-icon primary">
-            <i className="fas fa-users"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">24</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +12% from last month
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Active Equipment</span>
-          <div className="stat-card-icon success">
-            <i className="fas fa-cogs"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">156</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +5% from last month
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Pending Requests</span>
-          <div className="stat-card-icon warning">
-            <i className="fas fa-clock"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">8</div>
-        <div className="stat-card-change negative">
-          <i className="fas fa-arrow-down"></i>
-          -3% from last month
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">System Health</span>
-          <div className="stat-card-icon success">
-            <i className="fas fa-heartbeat"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">98%</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +2% from last month
-        </div>
-      </div>
-    </div>
+    <RealTimeDashboard userRole="Admin" />
   </MainLayout>
 );
 
 const ManagerDashboard = () => (
   <MainLayout>
-    <div className="page-header">
-      <h1 className="page-title">Manager Dashboard</h1>
-      <p className="page-subtitle">Team oversight and performance metrics</p>
-    </div>
-    
-    <div className="stats-grid">
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Team Performance</span>
-          <div className="stat-card-icon primary">
-            <i className="fas fa-chart-line"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">92%</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +8% from last month
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Completed Tasks</span>
-          <div className="stat-card-icon success">
-            <i className="fas fa-check-circle"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">47</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +15% from last month
-        </div>
-      </div>
-    </div>
+    <RealTimeDashboard userRole="Manager" />
   </MainLayout>
 );
 
 const TechnicianDashboard = () => (
   <MainLayout>
-    <div className="page-header">
-      <h1 className="page-title">Technician Dashboard</h1>
-      <p className="page-subtitle">Your assigned tasks and work orders</p>
-    </div>
-    
-    <div className="stats-grid">
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Assigned Tasks</span>
-          <div className="stat-card-icon primary">
-            <i className="fas fa-tasks"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">12</div>
-        <div className="stat-card-change">
-          <i className="fas fa-minus"></i>
-          No change
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">In Progress</span>
-          <div className="stat-card-icon warning">
-            <i className="fas fa-wrench"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">3</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +1 from yesterday
-        </div>
-      </div>
-    </div>
-  </MainLayout>
-);
-
-const EmployeeDashboard = () => (
-  <MainLayout>
-    <div className="page-header">
-      <h1 className="page-title">Employee Dashboard</h1>
-      <p className="page-subtitle">Submit requests and track your equipment</p>
-    </div>
-    
-    <div className="stats-grid">
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">My Requests</span>
-          <div className="stat-card-icon primary">
-            <i className="fas fa-clipboard-list"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">5</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-arrow-up"></i>
-          +2 this week
-        </div>
-      </div>
-      
-      <div className="stat-card">
-        <div className="stat-card-header">
-          <span className="stat-card-title">Equipment Status</span>
-          <div className="stat-card-icon success">
-            <i className="fas fa-desktop"></i>
-          </div>
-        </div>
-        <div className="stat-card-value">Good</div>
-        <div className="stat-card-change positive">
-          <i className="fas fa-check"></i>
-          All systems operational
-        </div>
-      </div>
-    </div>
+    <RealTimeDashboard userRole="Technician" />
   </MainLayout>
 );
 
@@ -258,15 +94,6 @@ function App() {
             }
           />
           
-          <Route
-            path="/employee/dashboard"
-            element={
-              <ProtectedRoute allowedRoles={['Employee']}>
-                <EmployeeDashboard />
-              </ProtectedRoute>
-            }
-          />
-          
           {/* Kanban Board Routes */}
           <Route
             path="/maintenance/board"
@@ -312,6 +139,29 @@ function App() {
             element={
               <ProtectedRoute allowedRoles={['Admin']}>
                 <UserManagement />
+              </ProtectedRoute>
+            }
+          />
+          
+          {/* Analytics Routes */}
+          <Route
+            path="/manager/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['Manager', 'Admin']}>
+                <MainLayout>
+                  <AdvancedAnalytics userRole="Manager" />
+                </MainLayout>
+              </ProtectedRoute>
+            }
+          />
+          
+          <Route
+            path="/admin/analytics"
+            element={
+              <ProtectedRoute allowedRoles={['Admin']}>
+                <MainLayout>
+                  <AdvancedAnalytics userRole="Admin" />
+                </MainLayout>
               </ProtectedRoute>
             }
           />

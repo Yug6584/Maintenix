@@ -13,7 +13,10 @@ const {
   assignTechnician,
   recommendTechnician,
   getRequestWorkLog,
-  addWorkLogEntry
+  addWorkLogEntry,
+  getDashboardAnalytics,
+  getPreventiveTriggers,
+  schedulePreventiveMaintenance
 } = require('../controllers/maintenanceController');
 const { authenticateToken, authorizeRoles } = require('../middleware/auth');
 
@@ -134,5 +137,20 @@ router.get('/requests/:id/worklog', authenticateToken, getRequestWorkLog);
 // @desc    Add work log entry
 // @access  Private (All authenticated users)
 router.post('/requests/:id/worklog', authenticateToken, addWorkLogEntry);
+
+// @route   GET /api/maintenance/dashboard-analytics
+// @desc    Get dashboard analytics data
+// @access  Private (All authenticated users)
+router.get('/dashboard-analytics', authenticateToken, getDashboardAnalytics);
+
+// @route   GET /api/maintenance/preventive-triggers
+// @desc    Get preventive maintenance triggers
+// @access  Private (Managers, Admins)
+router.get('/preventive-triggers', authenticateToken, authorizeRoles('Admin', 'Manager'), getPreventiveTriggers);
+
+// @route   POST /api/maintenance/schedule-preventive
+// @desc    Schedule preventive maintenance
+// @access  Private (Managers, Admins)
+router.post('/schedule-preventive', authenticateToken, authorizeRoles('Admin', 'Manager'), schedulePreventiveMaintenance);
 
 module.exports = router;

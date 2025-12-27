@@ -15,7 +15,7 @@ const Sidebar = () => {
         icon: 'fas fa-tachometer-alt',
         label: 'Dashboard',
         path: `/${userRole.toLowerCase()}/dashboard`,
-        roles: ['Admin', 'Manager', 'Technician', 'Employee']
+        roles: ['Admin', 'Technician'] // Removed Manager and Employee
       }
     ];
 
@@ -25,34 +25,29 @@ const Sidebar = () => {
         { icon: 'fas fa-users-cog', label: 'Teams', path: '/admin/teams' },
         { icon: 'fas fa-columns', label: 'Maintenance Board', path: '/maintenance/board' },
         { icon: 'fas fa-plus-circle', label: 'New Request', path: '/maintenance/request/new' },
-        { icon: 'fas fa-clipboard-list', label: 'All Requests', path: '/maintenance/requests' },
-        { icon: 'fas fa-cogs', label: 'System Settings', path: '/admin/settings' }
+        { icon: 'fas fa-clipboard-list', label: 'All Requests', path: '/maintenance/requests' }
       ],
       Manager: [
         { icon: 'fas fa-columns', label: 'Maintenance Board', path: '/maintenance/board' },
         { icon: 'fas fa-clipboard-list', label: 'Requests Overview', path: '/manager/requests' },
         { icon: 'fas fa-plus-circle', label: 'New Request', path: '/maintenance/request/new' },
-        { icon: 'fas fa-users', label: 'Team Management', path: '/manager/teams' },
-        { icon: 'fas fa-chart-line', label: 'Analytics', path: '/manager/analytics' },
-        { icon: 'fas fa-calendar-alt', label: 'Scheduling', path: '/manager/schedule' }
+        { icon: 'fas fa-chart-line', label: 'Analytics', path: '/manager/analytics' }
       ],
       Technician: [
-        { icon: 'fas fa-columns', label: 'My Board', path: '/maintenance/board' },
-        { icon: 'fas fa-tasks', label: 'My Tasks', path: '/technician/tasks' },
-        { icon: 'fas fa-plus-circle', label: 'New Request', path: '/maintenance/request/new' },
-        { icon: 'fas fa-tools', label: 'Equipment', path: '/technician/equipment' },
-        { icon: 'fas fa-clipboard-check', label: 'Work Orders', path: '/technician/workorders' },
-        { icon: 'fas fa-history', label: 'Work History', path: '/technician/history' }
+        { icon: 'fas fa-columns', label: 'My Board', path: '/maintenance/board' }
       ],
       Employee: [
         { icon: 'fas fa-columns', label: 'My Requests', path: '/maintenance/board' },
-        { icon: 'fas fa-plus-circle', label: 'New Request', path: '/maintenance/request/new' },
-        { icon: 'fas fa-list', label: 'Request History', path: '/employee/requests' },
-        { icon: 'fas fa-desktop', label: 'My Equipment', path: '/employee/equipment' }
+        { icon: 'fas fa-plus-circle', label: 'New Request', path: '/maintenance/request/new' }
       ]
     };
 
-    return [...baseItems, ...(roleSpecificItems[userRole] || [])];
+    // Filter base items by role
+    const filteredBaseItems = baseItems.filter(item => 
+      !item.roles || item.roles.includes(userRole)
+    );
+
+    return [...filteredBaseItems, ...(roleSpecificItems[userRole] || [])];
   };
 
   const navigationItems = getNavigationItems();

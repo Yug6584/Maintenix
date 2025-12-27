@@ -204,7 +204,7 @@ class AuthService {
       'Admin': '/admin/dashboard',
       'Manager': '/manager/dashboard',
       'Technician': '/technician/dashboard',
-      'Employee': '/employee/dashboard'
+      'Employee': '/maintenance/board' // Changed from dashboard to board
     };
     return redirectUrls[role] || '/dashboard';
   }

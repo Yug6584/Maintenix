@@ -735,6 +735,269 @@ const addWorkLogEntry = async (req, res) => {
   }
 };
 
+// @desc    Get dashboard analytics
+// @route   GET /api/maintenance/dashboard-analytics
+// @access  Private
+const getDashboardAnalytics = async (req, res) => {
+  try {
+    const userRole = req.user.role;
+    const userId = req.user._id;
+    
+    // Build filter based on user role
+    let filter = {};
+    
+    switch (userRole) {
+      case 'Technician':
+        const technicianUser = await User.findById(userId);
+        if (technicianUser && technicianUser.teamId) {
+          filter.assignedTeamId = technicianUser.teamId;
+        } else {
+          filter.assignedTechnicianId = userId;
+        }
+        break;
+      case 'Employee':
+        filter.requestedBy = userId;
+        break;
+    }
+
+    // Get current date ranges
+    const today = new Date();
+    const startOfDay = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    const startOfWeek = new Date(today.setDate(today.getDate() - today.getDay()));
+    const startOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+    // Aggregate data
+    const [
+      totalRequests,
+      activeRequests,
+      completedToday,
+      newRequests,
+      inProgressRequests,
+      completedRequests,
+      overdueRequests,
+      avgResponseTime
+    ] = await Promise.all([
+      MaintenanceRequest.countDocuments(filter),
+      MaintenanceRequest.countDocuments({ ...filter, status: { $in: ['New', 'In Progress'] } }),
+      MaintenanceRequest.countDocuments({ 
+        ...filter, 
+        status: 'Repaired',
+        completedAt: { $gte: startOfDay }
+      }),
+      MaintenanceRequest.countDocuments({ ...filter, status: 'New' }),
+      MaintenanceRequest.countDocuments({ ...filter, status: 'In Progress' }),
+      MaintenanceRequest.countDocuments({ ...filter, status: 'Repaired' }),
+      MaintenanceRequest.countDocuments({ 
+        ...filter, 
+        status: { $nin: ['Repaired', 'Scrap'] },
+        scheduledDate: { $lt: today }
+      }),
+      calculateAverageResponseTime(filter)
+    ]);
+
+    // Team performance data
+    const teamPerformance = await getTeamPerformanceData();
+
+    // Equipment health overview
+    const equipmentHealth = await getEquipmentHealthOverview();
+
+    const analytics = {
+      totalRequests,
+      activeRequests,
+      completedToday,
+      newRequests,
+      inProgressRequests,
+      completedRequests,
+      overdueRequests,
+      avgResponseTime,
+      teamPerformance,
+      equipmentHealth,
+      trends: {
+        requestsThisWeek: await MaintenanceRequest.countDocuments({
+          ...filter,
+          createdAt: { $gte: startOfWeek }
+        }),
+        requestsThisMonth: await MaintenanceRequest.countDocuments({
+          ...filter,
+          createdAt: { $gte: startOfMonth }
+        })
+      }
+    };
+
+    res.status(200).json({
+      success: true,
+      data: analytics
+    });
+
+  } catch (error) {
+    console.error('Dashboard analytics error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error fetching dashboard analytics'
+    });
+  }
+};
+
+// @desc    Get preventive maintenance triggers
+// @route   GET /api/maintenance/preventive-triggers
+// @access  Private
+const getPreventiveTriggers = async (req, res) => {
+  try {
+    const triggers = await IntelligenceService.analyzePreventiveTriggers();
+    
+    res.status(200).json({
+      success: true,
+      data: triggers
+    });
+
+  } catch (error) {
+    console.error('Preventive triggers error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error fetching preventive triggers'
+    });
+  }
+};
+
+// @desc    Schedule preventive maintenance
+// @route   POST /api/maintenance/schedule-preventive
+// @access  Private
+const schedulePreventiveMaintenance = async (req, res) => {
+  try {
+    const { equipmentId } = req.body;
+    const managerId = req.user._id;
+    
+    if (req.user.role !== 'Manager' && req.user.role !== 'Admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Only managers and admins can schedule preventive maintenance'
+      });
+    }
+
+    // Get equipment data
+    const equipmentData = EquipmentService.getEquipmentData();
+    const equipment = equipmentData.find(eq => eq.equipmentId === equipmentId);
+    
+    if (!equipment) {
+      return res.status(404).json({
+        success: false,
+        message: 'Equipment not found'
+      });
+    }
+
+    // Create preventive maintenance request
+    const preventiveRequest = new MaintenanceRequest({
+      subject: `Preventive Maintenance - ${equipment.name}`,
+      description: `Scheduled preventive maintenance for ${equipment.name} based on AI analysis`,
+      requestType: 'Preventive',
+      priority: 'Medium',
+      equipmentId: equipmentId,
+      selectedIssue: 'Preventive Maintenance',
+      assignedTeamId: equipment.assignedTeamId,
+      requestedBy: managerId,
+      isAutoGenerated: true,
+      scheduledDate: new Date(Date.now() + 24 * 60 * 60 * 1000), // Tomorrow
+      notes: 'Auto-scheduled based on AI preventive trigger analysis'
+    });
+
+    await preventiveRequest.save();
+
+    res.status(201).json({
+      success: true,
+      data: preventiveRequest,
+      message: 'Preventive maintenance scheduled successfully'
+    });
+
+  } catch (error) {
+    console.error('Schedule preventive maintenance error:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Server error scheduling preventive maintenance'
+    });
+  }
+};
+
+// Helper functions
+const calculateAverageResponseTime = async (filter) => {
+  try {
+    const completedRequests = await MaintenanceRequest.find({
+      ...filter,
+      status: 'Repaired',
+      completedAt: { $exists: true }
+    }).select('createdAt completedAt');
+
+    if (completedRequests.length === 0) return 0;
+
+    const totalTime = completedRequests.reduce((sum, request) => {
+      const responseTime = new Date(request.completedAt) - new Date(request.createdAt);
+      return sum + responseTime;
+    }, 0);
+
+    // Return average in hours
+    return Math.round((totalTime / completedRequests.length) / (1000 * 60 * 60));
+  } catch (error) {
+    console.error('Calculate average response time error:', error);
+    return 0;
+  }
+};
+
+const getTeamPerformanceData = async () => {
+  try {
+    const teams = ['T01', 'T02', 'T03'];
+    const performance = [];
+
+    for (const teamId of teams) {
+      const totalRequests = await MaintenanceRequest.countDocuments({ assignedTeamId: teamId });
+      const completedRequests = await MaintenanceRequest.countDocuments({ 
+        assignedTeamId: teamId, 
+        status: 'Repaired' 
+      });
+      
+      const efficiency = totalRequests > 0 ? Math.round((completedRequests / totalRequests) * 100) : 0;
+      
+      performance.push({
+        teamId,
+        teamName: teamId === 'T01' ? 'Mechanical' : teamId === 'T02' ? 'Electrical' : 'IT Support',
+        totalRequests,
+        completedRequests,
+        efficiency
+      });
+    }
+
+    return performance;
+  } catch (error) {
+    console.error('Team performance data error:', error);
+    return [];
+  }
+};
+
+const getEquipmentHealthOverview = async () => {
+  try {
+    const equipmentData = EquipmentService.getEquipmentData();
+    
+    const healthCategories = {
+      excellent: equipmentData.filter(eq => eq.healthScore >= 90).length,
+      good: equipmentData.filter(eq => eq.healthScore >= 70 && eq.healthScore < 90).length,
+      fair: equipmentData.filter(eq => eq.healthScore >= 50 && eq.healthScore < 70).length,
+      poor: equipmentData.filter(eq => eq.healthScore < 50).length
+    };
+
+    const averageHealth = Math.round(
+      equipmentData.reduce((sum, eq) => sum + eq.healthScore, 0) / equipmentData.length
+    );
+
+    return {
+      total: equipmentData.length,
+      averageHealth,
+      categories: healthCategories,
+      criticalEquipment: equipmentData.filter(eq => eq.healthScore < 30).length
+    };
+  } catch (error) {
+    console.error('Equipment health overview error:', error);
+    return { total: 0, averageHealth: 0, categories: {}, criticalEquipment: 0 };
+  }
+};
+
 // Helper function to check status update permissions
 const checkStatusUpdatePermission = async (request, targetStatus, userId, userRole) => {
   switch (targetStatus) {
@@ -780,5 +1043,8 @@ module.exports = {
   assignTechnician,
   recommendTechnician,
   getRequestWorkLog,
-  addWorkLogEntry
+  addWorkLogEntry,
+  getDashboardAnalytics,
+  getPreventiveTriggers,
+  schedulePreventiveMaintenance
 };
