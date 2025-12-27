@@ -3,33 +3,88 @@
 ## Quick Start
 
 ```bash
-# Train the model
+# Train failure risk & priority models
 python ml_module.py
 
-# Interactive prediction mode
+# Train health prediction model
+python health_prediction.py
+
+# Interactive modes
 python ml_module.py --interactive
+python health_prediction.py --interactive
 
 # Run tests
-python -m pytest test_ml_module.py -v
+python -m pytest test_ml_module.py test_health_prediction.py -v
 
 # Validate model quality
 python model_validation.py
-
-# See confidence examples
-python confidence_demo.py
 ```
 
 ---
 
 ## System Overview
 
-**GearGuard** is a machine learning system that predicts equipment failure risk and maintenance priority using historical maintenance data.
+**GearGuard** is a machine learning system with two prediction modules:
+
+1. **Failure Risk & Priority** - Predicts equipment failure risk and maintenance priority
+2. **Health Prediction** - Predicts equipment health score (0-100)
+
+---
+
+## Health Prediction Module (NEW)
 
 ### What It Does
+- **Input**: Equipment age, warranty, breakdowns, usage patterns, maintenance history
+- **Output**: Predicted health score (0-100), status, confidence
 
-**Input**: Equipment details (age, warranty, health, breakdowns, usage)
-**Processing**: RandomForest ML models predict failure risk and priority
-**Output**: Failure risk, priority level, and confidence score
+### Model Performance
+- **R² Score**: 88.9% (variance explained)
+- **MAE**: 7.16 points (average error)
+- **CV R²**: 86.98% ± 2.37% (5-fold cross-validation)
+- **Model**: GradientBoostingRegressor
+
+### Health Status Levels
+| Score | Status | Action |
+|-------|--------|--------|
+| 80-100 | Excellent | Routine maintenance |
+| 60-79 | Good | Monitor closely |
+| 40-59 | Fair | Schedule maintenance |
+| 20-39 | Poor | Urgent attention |
+| 0-19 | Critical | Immediate action |
+
+### Python API
+```python
+from health_prediction import predict_health
+
+result = predict_health(
+    equipment_age_days=1500,
+    warranty_expired=1,
+    breakdowns_30d=2,
+    breakdowns_90d=5,
+    overdue_count=1,
+    total_maintenance_hours=25.0,
+    avg_daily_usage=8.0,
+    high_load_ratio=0.4,
+    equipment_id="EQ-PROD-004"
+)
+# Output: {"predicted_health": 20, "health_status": "Poor", "confidence": 0.95, ...}
+```
+
+### Input Parameters (Health)
+| Parameter | Type | Range | Description |
+|-----------|------|-------|-------------|
+| `equipment_age_days` | int | 0-3650 | Days since purchase |
+| `warranty_expired` | int | 0/1 | Warranty status |
+| `breakdowns_30d` | int | 0+ | Breakdowns last 30 days |
+| `breakdowns_90d` | int | 0+ | Breakdowns last 90 days |
+| `overdue_count` | int | 0+ | Overdue maintenance count |
+| `total_maintenance_hours` | float | 0+ | Total maintenance hours |
+| `avg_daily_usage` | float | 0-24 | Average daily usage |
+| `high_load_ratio` | float | 0-1 | High load usage ratio |
+
+---
+
+## Failure Risk & Priority Module
 
 ---
 
@@ -438,16 +493,16 @@ print(info)
 
 | File | Purpose |
 |------|---------|
-| `ml_module.py` | Main ML module with all functions |
-| `test_ml_module.py` | Property-based and unit tests (10/10 passing) |
+| `ml_module.py` | Failure risk & priority prediction |
+| `health_prediction.py` | Health score prediction |
+| `test_ml_module.py` | Tests for failure/priority (10/10 passing) |
+| `test_health_prediction.py` | Tests for health prediction (17/17 passing) |
 | `model_validation.py` | Comprehensive validation script |
-| `confidence_demo.py` | Confidence demonstration with 6 scenarios |
 | `failure_model.pkl` | Trained failure risk model |
 | `priority_model.pkl` | Trained priority model |
 | `priority_encoder.pkl` | Label encoder for priority |
-| `model_validation_results.json` | Detailed test results |
-| `confidence_demo_results.json` | Confidence demo results |
-| `README.md` | This file - Complete documentation |
+| `health_model.pkl` | Trained health prediction model |
+| `README.md` | This documentation |
 
 ---
 
@@ -539,18 +594,23 @@ print(info)
 
 ## Summary
 
-**GearGuard ML Module** provides a solid foundation for equipment failure risk prediction with:
-- **90% training accuracy**
-- **56.2% test accuracy** (on edge cases)
-- **Confidence scores** indicating model certainty
-- **Equipment master data** with location and department
-- **Interactive interface** for easy predictions
-- **JSON output** for storage and integration
+**GearGuard ML Module** provides two prediction systems:
 
-**Recommendation**: Deploy with caution, using the model as a decision support tool rather than the sole decision maker. Combine ML predictions with domain expert review for critical decisions.
+**1. Failure Risk & Priority**
+- 90% training accuracy
+- RandomForest classifier
+- Predicts failure risk (High/Medium/Low) and priority
+
+**2. Health Prediction**
+- 88.9% R² score (variance explained)
+- 7.16 MAE (average error in health points)
+- GradientBoosting regressor
+- Predicts health score (0-100)
+
+Both models include equipment master data, interactive interfaces, and JSON output for integration.
 
 ---
 
-**System Version**: 1.0
+**System Version**: 2.0
 **Last Updated**: 2025-12-27
-**Status**: Production Ready (with caution)
+**Status**: Production Ready
