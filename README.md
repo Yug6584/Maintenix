@@ -1,5 +1,9 @@
 # Maintenix - AI-Powered Asset & Maintenance Management System 🏆
 
+## Yug Jain - Mundliyayug@gmail.com
+## Aryan Patel - aryyanpatel2006@gmail.com
+## Krish Dabhi - krish.dabhi843876@gmail.com
+
 ## 🚀 Hackathon-Winning Features
 
 **Maintenix** is a cutting-edge MERN stack-based maintenance management system designed for **GearWorks Manufacturing Pvt. Ltd.** It provides an Odoo-like unified interface with **AI-powered intelligence** and **real-time analytics** that sets it apart from traditional CMMS systems.
