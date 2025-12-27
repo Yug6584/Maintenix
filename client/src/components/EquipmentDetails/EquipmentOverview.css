@@ -1,0 +1,58 @@
+.equipment-overview {
+  background: white;
+  padding: 2rem;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  margin-bottom: 2rem;
+  border: 1px solid #e2e8f0;
+}
+
+.equipment-name {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #1e3a8a;
+  padding-bottom: 0.75rem;
+}
+
+.equipment-details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.detail-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #64748b;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.detail-value {
+  font-size: 1rem;
+  color: #0f172a;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .equipment-overview {
+    padding: 1.5rem;
+  }
+  
+  .equipment-name {
+    font-size: 1.5rem;
+  }
+  
+  .equipment-details-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}

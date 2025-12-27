@@ -1,0 +1,75 @@
+.equipment-table-container {
+  overflow-x: auto;
+  background: white;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  border: 1px solid #e2e8f0;
+}
+
+.equipment-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.equipment-table thead {
+  background-color: #1e293b;
+  color: white;
+}
+
+.equipment-table th {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.equipment-table th:hover {
+  background-color: #334155;
+}
+
+.equipment-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid #e2e8f0;
+  color: #0f172a;
+}
+
+.equipment-table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.equipment-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.action-buttons .btn {
+  font-size: 0.8rem;
+  padding: 6px 12px;
+}
+
+@media (max-width: 768px) {
+  .equipment-table {
+    font-size: 0.75rem;
+  }
+  
+  .equipment-table th,
+  .equipment-table td {
+    padding: 8px 12px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+  }
+  
+  .action-buttons .btn {
+    width: 100%;
+  }
+}

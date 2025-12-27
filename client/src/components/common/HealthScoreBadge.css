@@ -1,0 +1,35 @@
+.health-score-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: white;
+  text-align: center;
+}
+
+.health-score-green {
+  background-color: #10b981;
+}
+
+.health-score-yellow {
+  background-color: #f97316;
+}
+
+.health-score-red {
+  background-color: #ef4444;
+}
+
+.health-score-small {
+  font-size: 0.75rem;
+  padding: 2px 8px;
+}
+
+.health-score-medium {
+  font-size: 0.875rem;
+  padding: 4px 12px;
+}
+
+.health-score-large {
+  font-size: 1rem;
+  padding: 6px 16px;
+}
